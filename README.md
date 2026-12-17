@@ -13,6 +13,10 @@
 
 系统要求：Windows 10 1809 及以上（抓帧用 Windows Graphics Capture，OCR 用系统 API），需要系统装有对应语言的 OCR 语言包（中文 `zh-Hans-CN`、英文 `en-US` 一般自带）。
 
+![就地覆盖](效果-就地覆盖.png)
+
+![字幕条](效果-字幕条.png)
+
 > 打包版的 cv2 是占位模块（仅 `windows_capture` 的存图函数会用到，本程序不调用），所以包体从 271 MB 压到 95 MB。
 
 
