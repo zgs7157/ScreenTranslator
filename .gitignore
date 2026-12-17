@@ -12,3 +12,4 @@ _srv*.err
 _sample.txt
 _stub/__pycache__/
 *.zip
+installer/

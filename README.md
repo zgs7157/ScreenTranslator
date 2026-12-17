@@ -9,7 +9,14 @@
 
 ## 下载
 
-到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases) 下 `ScreenTranslator-v1.0.0-win64.zip`，解压后双击 `ScreenTranslator.exe`。
+到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases/tag/v1.0.0) 的“发行版附件”里下其中任意一个：
+
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `ScreenTranslator-Setup-1.0.0.exe` | 约 29 MB | **安装版**：双击安装，自动装到 `D:\app\ScreenTranslator`（没有 D 盘则装到 Program Files），带卸载程序，卸载在“设置 → 应用”里 |
+| `ScreenTranslator-v1.0.0-win64.zip` | 约 40 MB | **绿色版**：解压即用，不写注册表 |
+
+两个都不创建任何快捷方式；都用 `ScreenTranslator.exe` 启动。
 
 系统要求：Windows 10 1809 及以上（抓帧用 Windows Graphics Capture，OCR 用系统 API），需要系统装有对应语言的 OCR 语言包（中文 `zh-Hans-CN`、英文 `en-US` 一般自带）。
 
@@ -154,6 +161,14 @@ Python 3.13（`D:\app\ScreenTranslator\.venv`），依赖：PySide6、windows-ca
 ```bat
 build.bat
 ```
+
+做安装包（需要 Inno Setup 6）：
+
+```bat
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+```
+
+产物在 `installer\ScreenTranslator-Setup-1.0.0.exe`。
 
 脚本会建虚拟环境、装依赖、调 PyInstaller 打包、再裁剪用不到的 Qt 组件，产物在 `release\ScreenTranslator\`。
 
