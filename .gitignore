@@ -1,0 +1,14 @@
+.venv/
+build/
+dist/
+release/
+release2/
+__pycache__/
+*.pyc
+config.json
+selftest.log
+_srv*.log
+_srv*.err
+_sample.txt
+_stub/__pycache__/
+*.zip
