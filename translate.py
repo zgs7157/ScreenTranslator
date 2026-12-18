@@ -446,9 +446,15 @@ class Translator:
         with self._lock:
             self._cache.clear()
 
-    def translate_batch(self, texts, src, dst, limit=24):
-        """返回与 texts 等长的译文列表；失败位置为 None。"""
-        texts = texts[:limit]
+    def translate_batch(self, texts, src, dst, limit=None):
+        """返回与 texts 等长的译文列表；失败位置为 None。
+
+        注意：不按条数丢行。行数多时由各引擎按字符数分块发多个请求，
+        保证整屏每一行都会翻到。limit 仅用于调试时主动截断。
+        """
+        texts = list(texts)
+        if limit:
+            texts = texts[:limit]
         results = [None] * len(texts)
         todo = []
         for i, t in enumerate(texts):
@@ -464,16 +470,19 @@ class Translator:
             return results
 
         try:
-            if isinstance(self.engine, (AzureEngine, BaiduEngine)):
+            if isinstance(self.engine, (AzureEngine, BaiduEngine, BaiduLlmEngine)):
                 self._batch_engine(results, todo, texts, src, dst)
             elif isinstance(self.engine, LlmEngine):
-                outs = self.engine.translate_batch([texts[i] for i in todo], src, dst)
-                for i, out in zip(todo, outs):
-                    self._store(results, i, texts[i], src, dst, out)
+                for chunk in _split_chunks([texts[i] for i in todo], 1200, 18):
+                    outs = self.engine.translate_batch(chunk["items"], src, dst)
+                    if len(outs) != len(chunk["items"]):
+                        raise RuntimeError("大模型返回条数与请求不一致")
+                    for i, out in zip(chunk["idx"], outs):
+                        self._store(results, i, texts[i], src, dst, out)
             else:
                 # 多个短句用 “ ||| ” 拼成一条请求，必应会原样保留分隔符，一次拿回多行译文
                 self._pending_indices = todo
-                for chunk in self._chunks([texts[i] for i in todo], 1200, 20):
+                for chunk in self._chunks([texts[i] for i in todo], 1500, 30):
                     outs = self._translate_joined(chunk, src, dst)
                     for j, i in enumerate(self._chunk_indices):
                         self._store(results, i, texts[i], src, dst, outs[j])

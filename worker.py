@@ -137,21 +137,20 @@ class Pipeline(QObject):
 
             need = [t for t in texts if t not in self._mem]
             src_key = cfg.get("src_lang_key", "auto")
-            # 百度/Azure 一次请求就能送整屏，直接一把梭；必应才需要先翻顶部几行
+            # 分批递进上屏：批量引擎每 12 行一批，必应这类先翻顶部 3 行
+            # 行数不再设硬上限，整屏每一行都会被翻到
             if getattr(self.translator.engine, "supports_native_batch", False):
-                head, rest = need, []
+                groups = [need[i:i + 12] for i in range(0, len(need), 12)]
             else:
-                head, rest = need[:3], need[3:]
-            if head and not self._stale(my_epoch):
-                for t, o in zip(head, self.translator.translate_batch(head, src_key, dst)):
+                groups = [need[:3]] + [need[i:i + 12] for i in range(3, len(need), 12)]
+            for group in groups:
+                if not group or self._stale(my_epoch):
+                    break
+                for t, o in zip(group, self.translator.translate_batch(group, src_key, dst)):
                     if o:
                         self._mem[t] = o
                 if not self._stale(my_epoch):
                     self._emit(bounds, picked, w, h, len(lines), my_epoch)
-            if rest and not self._stale(my_epoch):
-                for t, o in zip(rest, self.translator.translate_batch(rest, src_key, dst)):
-                    if o:
-                        self._mem[t] = o
             if self._stale(my_epoch):
                 break
             self._emit(bounds, picked, w, h, len(lines), my_epoch)

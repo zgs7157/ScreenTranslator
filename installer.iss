@@ -2,7 +2,7 @@
 ; 约定：不创建桌面/开始菜单快捷方式，卸载走“设置 → 应用”里的条目
 
 #define MyAppName "ScreenTranslator"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "zgsppp"
 #define MyAppURL "https://gitee.com/zgsppp/ScreenTranslator"
 #define MyAppExeName "ScreenTranslator.exe"
@@ -16,7 +16,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}/releases
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoDescription=指定窗口画面实时翻译
 VersionInfoProductName={#MyAppName}
 DefaultDirName={code:GetDefaultDir}

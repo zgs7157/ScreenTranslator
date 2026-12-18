@@ -9,12 +9,12 @@
 
 ## 下载
 
-到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases/tag/v1.0.0) 的“发行版附件”里下其中任意一个：
+到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases/tag/v1.0.1) 的“发行版附件”里下其中任意一个：
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| `ScreenTranslator-Setup-1.0.0.exe` | 约 29 MB | **安装版**：双击安装，自动装到 `D:\app\ScreenTranslator`（没有 D 盘则装到 Program Files），带卸载程序，卸载在“设置 → 应用”里 |
-| `ScreenTranslator-v1.0.0-win64.zip` | 约 40 MB | **绿色版**：解压即用，不写注册表 |
+| `ScreenTranslator-Setup-1.0.1.exe` | 约 30 MB | **安装版**：双击安装，自动装到 `D:\app\ScreenTranslator`（没有 D 盘则装到 Program Files），带卸载程序，卸载在“设置 → 应用”里 |
+| `ScreenTranslator-v1.0.1-win64.zip` | 约 42 MB | **绿色版**：解压即用，不写注册表 |
 
 两个都不创建任何快捷方式；都用 `ScreenTranslator.exe` 启动。
 
@@ -101,6 +101,11 @@
 
 点“设置…”填 base_url / API Key / 模型名即可。
 
+## 整屏行数上限
+
+没有上限。行数多时按字符数分块，交给引擎发多个请求（百度类 4000 字符/40 行一块，必应类 1500 字符/30 行一块，大模型类 1200 字符/18 行一块），
+每块翻完立刻上屏，所以 30 行文档的体验是“先出前十几行，再补剩下的”，不会卡着等整屏翻完。
+
 ## 性能（本机实测，1920×1080 屏）
 
 | 环节 | 耗时 | 说明 |
@@ -168,7 +173,7 @@ build.bat
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-产物在 `installer\ScreenTranslator-Setup-1.0.0.exe`。
+产物在 `installer\ScreenTranslator-Setup-1.0.1.exe`。
 
 脚本会建虚拟环境、装依赖、调 PyInstaller 打包、再裁剪用不到的 Qt 组件，产物在 `release\ScreenTranslator\`。
 
