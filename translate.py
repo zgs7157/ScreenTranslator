@@ -262,8 +262,14 @@ class BaiduLlmEngine(BaseEngine):
             out.append(base + self.secret)
         return out
 
-    LANG = {"zh-Hans": "zh", "zh-CN": "zh", "zh": "zh", "en-US": "en", "en": "en",
-            "ja": "ja", "ko": "ko", "fr": "fr", "de": "de", "ru": "ru", "es": "es"}
+    # 这套接口用的是百度自己的语言码（日语 jp、韩语 kor、法语 fra、西语 spa），
+    # 传 ja/ko 会直接 58001「语言方向不支持」。标准码和百度码都收下。
+    LANG = {"zh-Hans": "zh", "zh-CN": "zh", "zh": "zh", "cht": "cht",
+            "en-US": "en", "en": "en",
+            "ja": "jp", "jp": "jp", "ko": "kor", "kor": "kor",
+            "fr": "fra", "fra": "fra", "es": "spa", "spa": "spa",
+            "de": "de", "ru": "ru", "it": "it", "pt": "pt",
+            "th": "th", "vi": "vie", "ar": "ara", "nl": "nl", "pl": "pl"}
 
     def _request(self, q, src, dst):
         dst = self.LANG.get(dst, dst)

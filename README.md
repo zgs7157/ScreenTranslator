@@ -9,12 +9,12 @@
 
 ## 下载
 
-到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases/tag/v1.0.1) 的“发行版附件”里下其中任意一个：
+到 [Releases](https://gitee.com/zgsppp/ScreenTranslator/releases/tag/v1.0.2) 的“发行版附件”里下其中任意一个：
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| `ScreenTranslator-Setup-1.0.1.exe` | 约 30 MB | **安装版**：双击安装，自动装到 `D:\app\ScreenTranslator`（没有 D 盘则装到 Program Files），带卸载程序，卸载在“设置 → 应用”里 |
-| `ScreenTranslator-v1.0.1-win64.zip` | 约 42 MB | **绿色版**：解压即用，不写注册表 |
+| `ScreenTranslator-Setup-1.0.2.exe` | 约 30 MB | **安装版**：双击安装，自动装到 `D:\app\ScreenTranslator`（没有 D 盘则装到 Program Files），带卸载程序，卸载在“设置 → 应用”里 |
+| `ScreenTranslator-v1.0.2-win64.zip` | 约 42 MB | **绿色版**：解压即用，不写注册表 |
 
 两个都不创建任何快捷方式；都用 `ScreenTranslator.exe` 启动。
 
@@ -173,7 +173,7 @@ build.bat
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-产物在 `installer\ScreenTranslator-Setup-1.0.1.exe`。
+产物在 `installer\ScreenTranslator-Setup-1.0.2.exe`。
 
 脚本会建虚拟环境、装依赖、调 PyInstaller 打包、再裁剪用不到的 Qt 组件，产物在 `release\ScreenTranslator\`。
 

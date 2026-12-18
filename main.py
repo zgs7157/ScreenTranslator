@@ -565,7 +565,11 @@ class ControlPanel(QWidget):
             self.overlay.set_subtitle([])
             self.overlay.set_items(data["items"])
         s = data["stats"]
-        self.status.setText(f"运行中 · 识别 {s['ocr_lines']} 行 · 已翻译 {s['items']} 行")
+        err = s.get("err") or ""
+        if not s["items"] and err:
+            self.status.setText(f"识别 {s['ocr_lines']} 行 · 翻译失败：{err[:120]}")
+        else:
+            self.status.setText(f"运行中 · 识别 {s['ocr_lines']} 行 · 已翻译 {s['items']} 行")
 
     def _place_overlay(self, bounds):
         x, y, w, h = bounds

@@ -235,9 +235,10 @@ class Pipeline(QObject):
         if self._stale(my_epoch):
             return
         items, subtitle = self._build_items(picked)
-        sig = (bounds, tuple((i["text"], i["x"], i["y"]) for i in items))
+        err = getattr(self.translator, "last_error", "") or ""
+        sig = (bounds, tuple((i["text"], i["x"], i["y"]) for i in items), err if not items else "")
         if sig == self._last_sig:
             return
         self._last_sig = sig
         self.frame_ready.emit({"bounds": bounds, "items": items, "subtitle": subtitle,
-                               "stats": {"ocr_lines": ocr_lines, "items": len(items)}})
+                               "stats": {"ocr_lines": ocr_lines, "items": len(items), "err": err}})
