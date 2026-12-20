@@ -24,6 +24,23 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDia
 from overlay import OverlayWindow  # noqa: E402
 from translate import Translator  # noqa: E402
 from worker import Pipeline  # noqa: E402
+from i18n import tr, set_lang  # noqa: E402
+
+
+def _system_ui_lang():
+    """系统界面语言：中文系统 → zh，其余 → en。"""
+    try:
+        import ctypes
+
+        lid = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+        return "zh" if lid == 0x04 else "en"
+    except Exception:  # noqa: BLE001
+        return "zh"
+
+
+def _resolve_ui_lang(cfg):
+    v = str(cfg.get("ui_lang", "auto") or "auto").lower()
+    return _system_ui_lang() if v == "auto" else ("en" if v.startswith("en") else "zh")
 
 def _app_dir():
     """打包成 exe 后（PyInstaller）配置要落在 exe 旁边，而不是临时解包目录。"""
@@ -47,6 +64,7 @@ DEFAULT_CFG = {
     "font_scale": 1.0,
     "opacity": 0.93,
     "edge_trim": True,
+    "ui_lang": "auto",
     "azure": {"key": "", "region": ""},
     "baidu": {"appid": "", "key": ""},
     "baidu_llm": {"appid": "", "api_key": "", "secret": ""},
@@ -128,22 +146,22 @@ class ApiDialog(QDialog):
     def __init__(self, azure_conf, llm_conf, baidu_conf=None, parent=None,
                  baidu_llm_conf=None):
         super().__init__(parent)
-        self.setWindowTitle("接口设置")
+        self.setWindowTitle(tr("接口设置"))
         self.setMinimumWidth(520)
         root = QVBoxLayout(self)
         baidu_conf = baidu_conf or {}
 
-        bd = QGroupBox("百度翻译开放平台（推荐·无需信用卡）")
+        bd = QGroupBox(tr("百度翻译开放平台（推荐·无需信用卡）"))
         f0 = QFormLayout(bd)
         self.bd_appid = QLineEdit(baidu_conf.get("appid", ""))
-        self.bd_appid.setPlaceholderText("fanyi-api.baidu.com 控制台里的 APP ID")
+        self.bd_appid.setPlaceholderText(tr("fanyi-api.baidu.com 控制台里的 APP ID"))
         self.bd_key = QLineEdit(baidu_conf.get("key", ""))
         self.bd_key.setEchoMode(QLineEdit.Password)
-        self.bd_key.setPlaceholderText("对应的密钥")
+        self.bd_key.setPlaceholderText(tr("对应的密钥"))
         f0.addRow("AppID", self.bd_appid)
-        f0.addRow("密钥", self.bd_key)
+        f0.addRow(tr("密钥"), self.bd_key)
         row0 = QHBoxLayout()
-        self.btn_bd = QPushButton("测试百度")
+        self.btn_bd = QPushButton(tr("测试百度"))
         self.btn_bd.clicked.connect(self.test_baidu)
         self.lbl_bd = QLabel("")
         self.lbl_bd.setWordWrap(True)
@@ -152,22 +170,22 @@ class ApiDialog(QDialog):
         f0.addRow(row0)
         root.addWidget(bd)
 
-        bl = QGroupBox("百度大模型文本翻译（控制台 API Keys 里的 Key）")
+        bl = QGroupBox(tr("百度大模型文本翻译（控制台 API Keys 里的 Key）"))
         fb = QFormLayout(bl)
         bl_conf = baidu_llm_conf or {}
         self.bl_appid = QLineEdit(bl_conf.get("appid", ""))
-        self.bl_appid.setPlaceholderText("开发者信息里的 APP ID（纯数字）")
+        self.bl_appid.setPlaceholderText(tr("开发者信息里的 APP ID（纯数字）"))
         self.bl_key = QLineEdit(bl_conf.get("api_key", ""))
         self.bl_key.setEchoMode(QLineEdit.Password)
-        self.bl_key.setPlaceholderText("API Keys 管理里创建的那串 Gd0… / sk-…")
+        self.bl_key.setPlaceholderText(tr("API Keys 管理里创建的那串 Gd0… / sk-…"))
         self.bl_secret = QLineEdit(bl_conf.get("secret", ""))
         self.bl_secret.setEchoMode(QLineEdit.Password)
-        self.bl_secret.setPlaceholderText("可选：开发者信息里的密钥，签名过不去时再填")
+        self.bl_secret.setPlaceholderText(tr("可选：开发者信息里的密钥，签名过不去时再填"))
         fb.addRow("AppID", self.bl_appid)
         fb.addRow("API Key", self.bl_key)
-        fb.addRow("密钥（可选）", self.bl_secret)
+        fb.addRow(tr("密钥（可选）"), self.bl_secret)
         rowb = QHBoxLayout()
-        self.btn_bl = QPushButton("测试百度大模型")
+        self.btn_bl = QPushButton(tr("测试百度大模型"))
         self.btn_bl.clicked.connect(self.test_baidu_llm)
         self.lbl_bl = QLabel("")
         self.lbl_bl.setWordWrap(True)
@@ -176,17 +194,17 @@ class ApiDialog(QDialog):
         fb.addRow(rowb)
         root.addWidget(bl)
 
-        az = QGroupBox("Azure Translator（F0 免费层·需信用卡验证）")
+        az = QGroupBox(tr("Azure Translator（F0 免费层·需信用卡验证）"))
         f1 = QFormLayout(az)
         self.az_key = QLineEdit(azure_conf.get("key", ""))
         self.az_key.setEchoMode(QLineEdit.Password)
-        self.az_key.setPlaceholderText("Azure 门户 → Translator 资源 → 密钥和终结点 → KEY 1")
+        self.az_key.setPlaceholderText(tr("Azure 门户 → Translator 资源 → 密钥和终结点 → KEY 1"))
         self.az_region = QLineEdit(azure_conf.get("region", ""))
-        self.az_region.setPlaceholderText("例如 eastasia / global（资源的“位置/区域”）")
-        f1.addRow("密钥 Key", self.az_key)
-        f1.addRow("区域 Region", self.az_region)
+        self.az_region.setPlaceholderText(tr("例如 eastasia / global（资源的“位置/区域”）"))
+        f1.addRow(tr("密钥 Key"), self.az_key)
+        f1.addRow(tr("区域 Region"), self.az_region)
         row = QHBoxLayout()
-        self.btn_test = QPushButton("测试连接")
+        self.btn_test = QPushButton(tr("测试连接"))
         self.btn_test.clicked.connect(self.test_azure)
         self.lbl_test = QLabel("")
         self.lbl_test.setWordWrap(True)
@@ -195,17 +213,17 @@ class ApiDialog(QDialog):
         f1.addRow(row)
         root.addWidget(az)
 
-        llm = QGroupBox("大模型（OpenAI 兼容，可选）")
+        llm = QGroupBox(tr("大模型（OpenAI 兼容，可选）"))
         f2 = QFormLayout(llm)
         self.base = QLineEdit(llm_conf.get("base_url", ""))
-        self.base.setPlaceholderText("例如 https://open.bigmodel.cn/api/paas/v4 或 http://127.0.0.1:11434/v1")
+        self.base.setPlaceholderText(tr("例如 https://open.bigmodel.cn/api/paas/v4 或 http://127.0.0.1:11434/v1"))
         self.key = QLineEdit(llm_conf.get("api_key", ""))
         self.key.setEchoMode(QLineEdit.Password)
         self.model = QLineEdit(llm_conf.get("model", ""))
-        self.model.setPlaceholderText("例如 glm-4-flash / deepseek-chat / qwen2.5:7b")
-        f2.addRow("接口地址 base_url", self.base)
+        self.model.setPlaceholderText(tr("例如 glm-4-flash / deepseek-chat / qwen2.5:7b"))
+        f2.addRow(tr("接口地址 base_url"), self.base)
         f2.addRow("API Key", self.key)
-        f2.addRow("模型名", self.model)
+        f2.addRow(tr("模型名"), self.model)
         root.addWidget(llm)
 
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -216,10 +234,10 @@ class ApiDialog(QDialog):
     def test_azure(self):
         key = self.az_key.text().strip()
         if not key:
-            self.lbl_test.setText("先填 Key")
+            self.lbl_test.setText(tr("先填 Key"))
             return
         self.btn_test.setEnabled(False)
-        self.lbl_test.setText("正在测试…")
+        self.lbl_test.setText(tr("正在测试…"))
         QApplication.processEvents()
         try:
             from translate import AzureEngine
@@ -227,7 +245,7 @@ class ApiDialog(QDialog):
             eng = AzureEngine(key, self.az_region.text())
             out = eng.translate_batch(["The library stands at the edge of the harbor."], None, "zh-Hans")
             self.lbl_test.setStyleSheet("color:#1a7f37;")
-            self.lbl_test.setText("连接正常：" + out[0])
+            self.lbl_test.setText(tr("连接正常：") + out[0])
         except Exception as e:  # noqa: BLE001
             self.lbl_test.setStyleSheet("color:#c62828;")
             self.lbl_test.setText(str(e))
@@ -237,12 +255,12 @@ class ApiDialog(QDialog):
     def _run_test(self, btn, label, fn):
         btn.setEnabled(False)
         label.setStyleSheet("color:#555;")
-        label.setText("正在测试…")
+        label.setText(tr("正在测试…"))
         QApplication.processEvents()
         try:
             out = fn()
             label.setStyleSheet("color:#1a7f37;")
-            label.setText("连接正常：" + out)
+            label.setText(tr("连接正常：") + out)
         except Exception as e:  # noqa: BLE001
             label.setStyleSheet("color:#c62828;")
             label.setText(str(e))
@@ -284,10 +302,13 @@ class ControlPanel(QWidget):
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
-        self.setWindowTitle("ScreenTranslator · 画面实时翻译")
+        self._i18n = []          # (控件, setter, 中文原文)
+        self._last_stats = None
+        self.setWindowTitle(tr("ScreenTranslator · 画面实时翻译"))
+        self._reg(self, "ScreenTranslator · 画面实时翻译", "setWindowTitle")
         self.setWindowIcon(make_icon())
         self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
-        self.setMinimumWidth(420)
+        self.setMinimumWidth(430)
 
         self.overlay = OverlayWindow()
         self.translator = Translator(cfg.get("engine", "bing"), cfg)
@@ -299,70 +320,96 @@ class ControlPanel(QWidget):
         root.setContentsMargins(14, 12, 14, 12)
         root.setSpacing(10)
 
-        # 目标窗口
-        win_box = QGroupBox("目标窗口")
+        # 界面语言 + 目标窗口
+        win_box = QGroupBox(tr("目标窗口"))
+        self._reg(win_box, "目标窗口", "setTitle")
         wl = QHBoxLayout(win_box)
+        self.lang_combo = QComboBox()
+        self.lang_combo.addItem("中文", "zh")
+        self.lang_combo.addItem("English", "en")
+        self.lang_combo.setFixedWidth(78)
+        self.lang_combo.setToolTip("界面语言 / UI language")
         self.win_combo = QComboBox()
-        self.win_combo.setMinimumWidth(250)
-        btn_refresh = QPushButton("刷新")
-        btn_refresh.setFixedWidth(62)
-        btn_refresh.clicked.connect(self.refresh_windows)
+        self.win_combo.setMinimumWidth(220)
+        self.btn_refresh = QPushButton(tr("刷新"))
+        self._reg(self.btn_refresh, "刷新")
+        self.btn_refresh.setFixedWidth(72)
+        self.btn_refresh.clicked.connect(self.refresh_windows)
+        wl.addWidget(self.lang_combo)
         wl.addWidget(self.win_combo, 1)
-        wl.addWidget(btn_refresh)
+        wl.addWidget(self.btn_refresh)
         root.addWidget(win_box)
 
         # 语言与引擎
-        box2 = QGroupBox("识别与翻译")
-        g = QGridLayout(box2)
+        self.box2 = QGroupBox(tr("识别与翻译"))
+        self._reg(self.box2, "识别与翻译", "setTitle")
+        g = QGridLayout(self.box2)
         self.src_combo = QComboBox()
         for label, val in SRC_ITEMS:
-            self.src_combo.addItem(label, val)
+            self.src_combo.addItem(tr(label), val)
         self.dst_combo = QComboBox()
         for label, val in DST_ITEMS:
-            self.dst_combo.addItem(label, val)
+            self.dst_combo.addItem(tr(label), val)
         self.engine_combo = QComboBox()
         for label, val in ENGINE_ITEMS:
-            self.engine_combo.addItem(label, val)
+            self.engine_combo.addItem(tr(label), val)
         self.mode_combo = QComboBox()
         for label, val in MODE_ITEMS:
-            self.mode_combo.addItem(label, val)
+            self.mode_combo.addItem(tr(label), val)
 
-        g.addWidget(QLabel("画面语言"), 0, 0)
+        self.lab_src = QLabel(tr("画面语言"))
+        self._reg(self.lab_src, "画面语言")
+        self.lab_dst = QLabel(tr("翻译成"))
+        self._reg(self.lab_dst, "翻译成")
+        self.lab_engine = QLabel(tr("翻译引擎"))
+        self._reg(self.lab_engine, "翻译引擎")
+        self.lab_mode = QLabel(tr("显示方式"))
+        self._reg(self.lab_mode, "显示方式")
+        self.lab_interval = QLabel(tr("刷新间隔"))
+        self._reg(self.lab_interval, "刷新间隔")
+        self.lab_font = QLabel(tr("字号"))
+        self._reg(self.lab_font, "字号")
+
+        g.addWidget(self.lab_src, 0, 0)
         g.addWidget(self.src_combo, 0, 1)
-        g.addWidget(QLabel("翻译成"), 0, 2)
+        g.addWidget(self.lab_dst, 0, 2)
         g.addWidget(self.dst_combo, 0, 3)
-        g.addWidget(QLabel("翻译引擎"), 1, 0)
+        g.addWidget(self.lab_engine, 1, 0)
         g.addWidget(self.engine_combo, 1, 1, 1, 2)
-        btn_llm = QPushButton("设置…")
-        btn_llm.setFixedWidth(62)
-        btn_llm.clicked.connect(self.edit_llm)
-        g.addWidget(btn_llm, 1, 3)
-        g.addWidget(QLabel("显示方式"), 2, 0)
+        self.btn_llm = QPushButton(tr("设置…"))
+        self._reg(self.btn_llm, "设置…")
+        self.btn_llm.setFixedWidth(72)
+        self.btn_llm.clicked.connect(self.edit_llm)
+        g.addWidget(self.btn_llm, 1, 3)
+        g.addWidget(self.lab_mode, 2, 0)
         g.addWidget(self.mode_combo, 2, 1)
         self.spin_interval = QSpinBox()
         self.spin_interval.setRange(300, 5000)
         self.spin_interval.setSingleStep(100)
         self.spin_interval.setSuffix(" ms")
-        g.addWidget(QLabel("刷新间隔"), 2, 2)
+        g.addWidget(self.lab_interval, 2, 2)
         g.addWidget(self.spin_interval, 2, 3)
-        self.chk_trim = QCheckBox("忽略标题栏 / 状态栏")
+        self.chk_trim = QCheckBox(tr("忽略标题栏 / 状态栏"))
+        self._reg(self.chk_trim, "忽略标题栏 / 状态栏")
         g.addWidget(self.chk_trim, 3, 0, 1, 2)
         self.spin_font = QSpinBox()
         self.spin_font.setRange(70, 160)
         self.spin_font.setSingleStep(5)
         self.spin_font.setSuffix(" %")
-        g.addWidget(QLabel("字号"), 3, 2)
+        g.addWidget(self.lab_font, 3, 2)
         g.addWidget(self.spin_font, 3, 3)
-        root.addWidget(box2)
+        root.addWidget(self.box2)
 
         # 操作
         bar = QHBoxLayout()
-        self.btn_start = QPushButton("开始翻译")
+        self.btn_start = QPushButton(tr("开始翻译"))
+        self._reg(self.btn_start, "开始翻译")
         self.btn_start.setMinimumHeight(36)
         self.btn_start.setStyleSheet(
             "QPushButton{background:#1f8fd6;color:#fff;border:none;border-radius:8px;font-weight:600;}"
             "QPushButton:hover{background:#2aa2ea;}")
-        self.btn_stop = QPushButton("停止")
+        self.btn_stop = QPushButton(tr("停止"))
+        self._reg(self.btn_stop, "停止")
         self.btn_stop.setMinimumHeight(36)
         self.btn_stop.setEnabled(False)
         self.btn_start.clicked.connect(self.start)
@@ -371,7 +418,7 @@ class ControlPanel(QWidget):
         bar.addWidget(self.btn_stop, 1)
         root.addLayout(bar)
 
-        self.status = QLabel("就绪：选择要翻译的窗口后点“开始翻译”")
+        self.status = QLabel(tr("就绪：选择要翻译的窗口后点“开始翻译”"))
         self.status.setWordWrap(True)
         self.status.setStyleSheet("color:#8a94a6;")
         root.addWidget(self.status)
@@ -385,21 +432,67 @@ class ControlPanel(QWidget):
         self.spin_interval.valueChanged.connect(self.on_setting_changed)
         self.chk_trim.toggled.connect(self.on_setting_changed)
         self.spin_font.valueChanged.connect(self.on_setting_changed)
+        self.lang_combo.currentIndexChanged.connect(self.on_lang_changed)
 
         self.translator.warmup()   # 提前取好必应 token，省掉点开始时那 1 秒
         self.tray = self._build_tray()
         self.refresh_windows()
+
+    # ---------- 多语言 ----------
+    def _reg(self, widget, zh, setter="setText"):
+        self._i18n.append((widget, setter, zh))
+
+    def retranslate(self):
+        for w, setter, zh in self._i18n:
+            getattr(w, setter)(tr(zh))
+        for combo, items in ((self.src_combo, SRC_ITEMS), (self.dst_combo, DST_ITEMS),
+                             (self.engine_combo, ENGINE_ITEMS), (self.mode_combo, MODE_ITEMS)):
+            for i, (label, _v) in enumerate(items):
+                combo.setItemText(i, tr(label))
+        self._render_status()
+        self._retranslate_tray()
+
+    def _retranslate_tray(self):
+        self.tray_menu.actions()[0].setText(tr("显示控制面板"))
+        self.tray_menu.actions()[1].setText(tr("开始 / 停止"))
+        self.tray_menu.actions()[-1].setText(tr("退出"))
+
+    def on_lang_changed(self, _idx):
+        lang = self.lang_combo.currentData()
+        if lang not in ("zh", "en"):
+            return
+        self.cfg["ui_lang"] = lang
+        set_lang(lang)
+        self.retranslate()
+        save_cfg(self.cfg)
+
+    def _render_status(self):
+        s = self._last_stats
+        if self.pipeline.running and s:
+            err = s.get("err") or ""
+            if not s["items"] and err:
+                self.status.setText(tr("识别 {a} 行 · 翻译失败：{b}").format(a=s["ocr_lines"], b=err[:120]))
+            else:
+                self.status.setText(tr("运行中 · 识别 {a} 行 · 已翻译 {b} 行").format(
+                    a=s["ocr_lines"], b=s["items"]))
+        elif self.pipeline.running:
+            self.status.setText(tr("运行中…（浮层已开启，鼠标可以直接穿透它操作原窗口）"))
+        elif getattr(self, "_stopped", False):
+            self.status.setText(tr("已停止"))
+        else:
+            self.status.setText(tr("就绪：选择要翻译的窗口后点“开始翻译”"))
 
     # ---------- 托盘 ----------
     def _build_tray(self):
         tray = QSystemTrayIcon(make_icon(), self)
         tray.setToolTip("ScreenTranslator")
         menu = QMenu()
-        act_show = QAction("显示控制面板", self)
+        self.tray_menu = menu
+        act_show = QAction(tr("显示控制面板"), self)
         act_show.triggered.connect(self.show_panel)
-        act_toggle = QAction("开始 / 停止", self)
+        act_toggle = QAction(tr("开始 / 停止"), self)
         act_toggle.triggered.connect(self.toggle)
-        act_quit = QAction("退出", self)
+        act_quit = QAction(tr("退出"), self)
         act_quit.triggered.connect(self.quit_app)
         menu.addAction(act_show)
         menu.addAction(act_toggle)
@@ -433,6 +526,10 @@ class ControlPanel(QWidget):
         self.overlay.set_font_scale(self.cfg.get("font_scale", 1.0))
         self.chk_trim.setChecked(bool(self.cfg.get("edge_trim", True)))
         self.spin_font.setValue(int(round(float(self.cfg.get("font_scale", 1.0)) * 100)))
+        li = self.lang_combo.findData(_resolve_ui_lang(self.cfg))
+        self.lang_combo.blockSignals(True)
+        self.lang_combo.setCurrentIndex(li if li >= 0 else 0)
+        self.lang_combo.blockSignals(False)
 
     def on_window_changed(self, _idx):
         w = self.win_combo.currentData()
@@ -466,7 +563,8 @@ class ControlPanel(QWidget):
             self.cfg["baidu_llm"] = dlg.baidu_llm_value()
             self.translator.reconfigure(self.engine_combo.currentData(), self.cfg)
             save_cfg(self.cfg)
-            self.status.setText("接口设置已保存")
+            self._stopped = False
+            self.status.setText(tr("接口设置已保存"))
 
     # ---------- 窗口列表 ----------
     def refresh_windows(self):
@@ -493,21 +591,21 @@ class ControlPanel(QWidget):
     def start(self):
         w = self.win_combo.currentData()
         if not w or not w.same_window():
-            QMessageBox.warning(self, "提示", "请先选择一个仍打开着的窗口（可点“刷新”）。")
+            QMessageBox.warning(self, tr("提示"), tr("请先选择一个仍打开着的窗口（可点“刷新”）。"))
             return
         self.cfg["window_title"], self.cfg["window_exe"] = w.title, w.exe
         eng = self.engine_combo.currentData()
         if eng == "baidu_llm":
             bl = self.cfg.get("baidu_llm", {})
             if not (bl.get("appid") and bl.get("api_key")):
-                QMessageBox.information(self, "还没填百度大模型的凭证",
-                                        "点“设置…”→ 第一组“百度大模型文本翻译”，"
-                                        "填 APP ID（纯数字）和 API Keys 里那串 Key。")
+                QMessageBox.information(self, tr("还没填百度大模型的凭证"),
+                                        tr("点“设置…”→ 第一组“百度大模型文本翻译”，"
+                                           "填 APP ID（纯数字）和 API Keys 里那串 Key。"))
                 return
         if eng == "baidu" and not all(self.cfg.get("baidu", {}).values()):
-            QMessageBox.information(self, "还差百度密钥",
-                                    "选了百度引擎但还没填 AppID / 密钥。\n\n点“设置…”填上，"
-                                    "或者先用“必应翻译”顶着。")
+            QMessageBox.information(self, tr("还差百度密钥"),
+                                    tr("选了百度引擎但还没填 AppID / 密钥。\n\n点“设置…”填上，"
+                                       "或者先用“必应翻译”顶着。"))
             self.edit_llm()
             return
         if eng == "local":
@@ -515,14 +613,14 @@ class ControlPanel(QWidget):
             host, port = _host_port(base)
             if not _port_open(host, port):
                 QMessageBox.information(
-                    self, "本地模型没启动",
-                    f"连不上 {base}\n\n先打开 CodeForge 把模型跑起来，"
-                    "或者双击软件目录里的“启动本地模型服务.bat”（会加载 7B 模型，约 20 秒）。")
+                    self, tr("本地模型没启动"),
+                    tr("连不上 {u}\n\n先打开 CodeForge 把模型跑起来，"
+                       "或者双击软件目录里的“启动本地模型服务.bat”（会加载 7B 模型，约 20 秒）。").format(u=base))
                 return
         if eng == "azure" and not self.cfg.get("azure", {}).get("key"):
-            QMessageBox.information(self, "还差 Azure Key",
-                                    "选了 Azure 引擎但还没填 Key。\n\n点“设置…”填上 Key 和区域（Region），"
-                                    "或者先用“必应翻译”顶着。")
+            QMessageBox.information(self, tr("还差 Azure Key"),
+                                    tr("选了 Azure 引擎但还没填 Key。\n\n点“设置…”填上 Key 和区域（Region），"
+                                       "或者先用“必应翻译”顶着。"))
             self.edit_llm()
             return
         self.cfg["src_lang"] = self.src_combo.currentData()
@@ -540,7 +638,9 @@ class ControlPanel(QWidget):
         self.pipeline.start(w.hwnd)
         self.btn_start.setEnabled(False)
         self.btn_stop.setEnabled(True)
-        self.status.setText("运行中…（浮层已开启，鼠标可以直接穿透它操作原窗口）")
+        self._stopped = False
+        self._last_stats = None
+        self.status.setText(tr("运行中…（浮层已开启，鼠标可以直接穿透它操作原窗口）"))
 
     def stop(self):
         self.pipeline.stop()
@@ -550,7 +650,9 @@ class ControlPanel(QWidget):
         self.overlay.hide()
         self.btn_start.setEnabled(True)
         self.btn_stop.setEnabled(False)
-        self.status.setText("已停止")
+        self._stopped = True
+        self._last_stats = None
+        self.status.setText(tr("已停止"))
 
     # ---------- 结果 ----------
     def on_frame(self, data):
@@ -564,12 +666,8 @@ class ControlPanel(QWidget):
         else:
             self.overlay.set_subtitle([])
             self.overlay.set_items(data["items"])
-        s = data["stats"]
-        err = s.get("err") or ""
-        if not s["items"] and err:
-            self.status.setText(f"识别 {s['ocr_lines']} 行 · 翻译失败：{err[:120]}")
-        else:
-            self.status.setText(f"运行中 · 识别 {s['ocr_lines']} 行 · 已翻译 {s['items']} 行")
+        self._last_stats = data["stats"]
+        self._render_status()
 
     def _place_overlay(self, bounds):
         x, y, w, h = bounds
@@ -583,12 +681,13 @@ class ControlPanel(QWidget):
             self.overlay.show()
 
     def on_notice(self, msg):
-        self.status.setText(msg)
+        # worker 发来的“已停止”也要跟随界面语言
+        self.status.setText(tr(msg) if msg == "已停止" else msg)
 
     def closeEvent(self, ev):
         ev.ignore()
         self.hide()
-        self.tray.showMessage("ScreenTranslator", "已最小化到托盘，仍在后台运行。",
+        self.tray.showMessage("ScreenTranslator", tr("已最小化到托盘，仍在后台运行。"),
                               QSystemTrayIcon.Information, 1500)
 
 
@@ -647,6 +746,7 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("ScreenTranslator")
     cfg = load_cfg()
+    set_lang(_resolve_ui_lang(cfg))
     panel = ControlPanel(cfg)
     panel.show()
     code = app.exec()
