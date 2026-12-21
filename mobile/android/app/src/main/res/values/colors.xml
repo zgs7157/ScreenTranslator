@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#08101F</color>
+    <color name="card">#0F1B30</color>
+    <color name="card_stroke">#1E3A5F</color>
+    <color name="card_inner">#0B1628</color>
+    <color name="inner_stroke">#1B3352</color>
+    <color name="primary">#1F8FD6</color>
+    <color name="primary_dark">#1570AB</color>
+    <color name="accent">#5AD1FF</color>
+    <color name="text">#E8F2FF</color>
+    <color name="muted">#8FA8C8</color>
+    <color name="danger">#C0392B</color>
+    <color name="danger_dark">#992D22</color>
+    <color name="ok">#3DDC97</color>
+    <color name="err">#FF7A86</color>
+    <color name="ghost">#13243D</color>
+    <color name="ghost_stroke">#28507A</color>
+</resources>
