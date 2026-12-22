@@ -127,7 +127,7 @@ final class PiPController: NSObject, ObservableObject {
     /// AVSampleBufferDisplayLayer 需要设置 controlTimebase 并让时间流动，画中画才会持续显示新帧
     private func setupTimebase() {
         if let existing = layer.controlTimebase {
-            CMTimebaseSetTime(existing, time: .zero)
+            CMTimebaseSetTime(existing, time: CMTime.zero)
             CMTimebaseSetRate(existing, rate: 1.0)
             return
         }
@@ -136,7 +136,7 @@ final class PiPController: NSObject, ObservableObject {
                                            sourceClock: CMClockGetHostTimeClock(),
                                            timebaseOut: &tb) == noErr, let tb {
             layer.controlTimebase = tb
-            CMTimebaseSetTime(tb, time: .zero)
+            CMTimebaseSetTime(tb, time: CMTime.zero)
             CMTimebaseSetRate(tb, rate: 1.0)
         }
     }
