@@ -92,7 +92,7 @@ struct SettingsView: View {
                             Text(kind.title(uiLang))
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundColor(Color.stText)
-                            Text(subtitle(kind))
+                            Text(subtitle(kind, uiLang))
                                 .font(.system(size: 12))
                                 .foregroundColor(Color.stSub)
                                 .multilineTextAlignment(.leading)
@@ -117,20 +117,20 @@ struct SettingsView: View {
         .stCard()
     }
 
-    private func subtitle(_ kind: EngineKind) -> String {
+    private func subtitle(_ kind: EngineKind, _ ui: String) -> String {
         switch kind {
         case .apple:
             return L.t("使用系统 Translation 框架，完全离线，需 iOS 18+ 并下载语言包",
-                       "Apple Translation framework, fully offline, needs iOS 18+ and language packs")
+                       "Apple Translation framework, fully offline, needs iOS 18+ and language packs", ui)
         case .bing:
             return L.t("无需任何密钥，国内可直连，默认推荐",
-                       "No key required, works out of the box")
+                       "No key required, works out of the box", ui)
         case .baidu:
             return L.t("需填写百度翻译开放平台 AppID 和密钥",
-                       "Needs Baidu Translate AppID and key")
+                       "Needs Baidu Translate AppID and key", ui)
         case .llm:
             return L.t("DeepSeek / 智谱 / OpenAI 等兼容接口，需自备地址和 Key",
-                       "DeepSeek / GLM / OpenAI compatible endpoint, bring your own URL and key")
+                       "DeepSeek / GLM / OpenAI compatible endpoint, bring your own URL and key", ui)
         }
     }
 

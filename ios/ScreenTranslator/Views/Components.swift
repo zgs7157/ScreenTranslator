@@ -14,9 +14,9 @@ struct LangMenu: View {
                     selected = o.code
                 } label: {
                     if o.code == selected {
-                        Label(L.name(o.code, ui: uiLang), systemImage: "checkmark")
+                        Label(Langs.name(o.code, ui: uiLang), systemImage: "checkmark")
                     } else {
-                        Text(L.name(o.code, ui: uiLang))
+                        Text(Langs.name(o.code, ui: uiLang))
                     }
                 }
             }

@@ -75,30 +75,39 @@ final class FrameReceiver {
 
     private func receive(on c: NWConnection, id: ObjectIdentifier) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 262144) { [weak self] data, _, isDone, _ in
-            guard let self else { return }
-            if let data, !data.isEmpty {
-                var buf = self.buffers[id] ?? Data()
-                buf.append(data)
-                while buf.count >= 4 {
-                    let s = buf.startIndex
-                    let len = (Int(buf[s]) << 24) | (Int(buf[s + 1]) << 16) | (Int(buf[s + 2]) << 8) | Int(buf[s + 3])
-                    if len <= 0 || len > 8_000_000 {
-                        buf.removeAll()
-                        break
-                    }
-                    if buf.count < 4 + len { break }
-                    let frame = buf.subdata(in: (s + 4)..<(s + 4 + len))
-                    buf.removeFirst(4 + len)
-                    self.onFrame?(frame)
-                }
-                self.buffers[id] = buf
-            }
-            if isDone || c.state == .failed || c.state == .cancelled {
-                self.conns[id] = nil
-                self.buffers[id] = nil
-                return
-            }
-            self.receive(on: c, id: id)
+            self?.handle(data: data, isDone: isDone, id: id, conn: c)
         }
+    }
+
+    private func handle(data: Data?, isDone: Bool, id: ObjectIdentifier, conn c: NWConnection) {
+        if let data = data, data.isEmpty == false {
+            var buf = buffers[id] ?? Data()
+            buf.append(data)
+            while buf.count >= 4 {
+                let s = buf.startIndex
+                let b0 = Int(buf[s])
+                let b1 = Int(buf[s + 1])
+                let b2 = Int(buf[s + 2])
+                let b3 = Int(buf[s + 3])
+                let len = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3
+                if len <= 0 || len > 8_000_000 {
+                    buf.removeAll()
+                    break
+                }
+                if buf.count < 4 + len {
+                    break
+                }
+                let frame = buf.subdata(in: (s + 4)..<(s + 4 + len))
+                buf.removeFirst(4 + len)
+                onFrame?(frame)
+            }
+            buffers[id] = buf
+        }
+        if isDone || c.state == .failed || c.state == .cancelled {
+            conns[id] = nil
+            buffers[id] = nil
+            return
+        }
+        receive(on: c, id: id)
     }
 }
