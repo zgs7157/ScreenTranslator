@@ -103,7 +103,14 @@ final class FrameReceiver {
             }
             buffers[id] = buf
         }
-        if isDone || c.state == .failed || c.state == .cancelled {
+        var closed = false
+        switch c.state {
+        case .failed, .cancelled:
+            closed = true
+        default:
+            closed = false
+        }
+        if isDone || closed {
             conns[id] = nil
             buffers[id] = nil
             return
