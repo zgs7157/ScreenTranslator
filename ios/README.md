@@ -1,4 +1,4 @@
-# ScreenTranslator iOS 版（v1.0.0）
+# ScreenTranslator iOS 版（v1.0.1）
 
 iPhone 屏幕实时翻译：**ReplayKit 屏幕广播抓画面 → Vision 离线 OCR → 翻译 → 画中画浮窗显示译文**，同时保留手动「文本翻译」和「拍照 / 选图翻译」。
 
@@ -25,11 +25,11 @@ iPhone 屏幕实时翻译：**ReplayKit 屏幕广播抓画面 → Vision 离线 
 - **轻点背面**：`设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下 → 选新建的快捷指令`
 - **快捷指令**：打开「快捷指令」App → 新建 → 添加操作「打开 URL」→ 填 `screentranslator://start`
 - 该链接会打开 App 并**自动开启画中画 + 拉起屏幕广播选择器**；也可以把快捷指令加到控制中心。
-- 也可以直接长按控制中心的「屏幕录制」图标，选 **ScreenTranslator 广播**。
+- 「一键开始」没弹出广播框时，点「实时」页里的圆形**系统广播按钮**手动选择 ScreenTranslator 广播。
 
 ## 签名与安装（未签名 IPA）
 
-仓库 Release 里的 IPA 是**未签名**包，用 **Sideloadly** 配合自己的 Apple ID 签名安装即可（免费 Apple ID 7 天有效期），与项目里已有 `D:\app\Sideloadly` 工作流一致。App 内含一个屏幕广播扩展（`com.zgs7157.screentranslator.broadcast`），签名时两个 Bundle ID 会一起注册。
+仓库 Release 里的 IPA 是**未签名**包，用 **Sideloadly** 配合自己的 Apple ID 签名安装即可（免费 Apple ID 7 天有效期），与项目里已有 `D:\app\Sideloadly` 工作流一致。App 内含一个屏幕广播扩展（`com.zgs7157.screentranslator.broadcast`），签名时两个 Bundle ID 会一起注册。Sideloadly 重签名后会把主包 ID 改成 `com.zgs7157.screentranslator.<TeamID>`，扩展随之变成 `<主包 ID>.broadcast`；App 运行时会从内嵌的 `PlugIns/*.appex` 动态读取扩展 ID，所以无需手动改包名。
 
 ## 构建
 
@@ -37,7 +37,7 @@ iPhone 屏幕实时翻译：**ReplayKit 屏幕广播抓画面 → Vision 离线 
 
 - XcodeGen（`ios/project.yml`）生成 `ScreenTranslator.xcodeproj`
 - `xcodebuild -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO`
-- 打包为 `Payload/ScreenTranslator.app` → `ScreenTranslator-iOS-1.0.0-unsigned.ipa`
+- 打包为 `Payload/ScreenTranslator.app` → `ScreenTranslator-iOS-1.0.1-unsigned.ipa`
 - 手动触发：GitHub 仓库 **Actions → Build iOS (unsigned IPA) → Run workflow**
 
 本地若在 macOS 上：

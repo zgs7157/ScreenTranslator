@@ -41,6 +41,7 @@ final class PiPController: NSObject, ObservableObject {
                 self.startAudio()
                 self.renderQueue.sync {
                     self.lastError = ""
+                    self.setupTimebase()
                     self.render(self.currentText)
                 }
                 let source = AVPictureInPictureController.ContentSource(
@@ -121,6 +122,23 @@ final class PiPController: NSObject, ObservableObject {
     private func le32(_ v: UInt32) -> Data {
         var x = v.littleEndian
         return Data(bytes: &x, count: 4)
+    }
+
+    /// AVSampleBufferDisplayLayer 需要设置 controlTimebase 并让时间流动，画中画才会持续显示新帧
+    private func setupTimebase() {
+        if let existing = layer.controlTimebase {
+            CMTimebaseSetTime(existing, CMTime.zero)
+            CMTimebaseSetRate(existing, 1.0)
+            return
+        }
+        var tb: CMTimebase?
+        if CMTimebaseCreateWithSourceClock(allocator: kCFAllocatorDefault,
+                                           sourceClock: CMClockGetHostTimeClock(),
+                                           timebaseOut: &tb) == noErr, let tb {
+            layer.controlTimebase = tb
+            CMTimebaseSetTime(tb, CMTime.zero)
+            CMTimebaseSetRate(tb, 1.0)
+        }
     }
 
     // MARK: - 挂载图层

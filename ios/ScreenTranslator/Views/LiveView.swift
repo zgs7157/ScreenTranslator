@@ -25,13 +25,6 @@ struct LiveView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(
-                BroadcastPicker()
-                    .frame(width: 2, height: 2)
-                    .opacity(0.02)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            )
         }
     }
 
@@ -120,12 +113,28 @@ struct LiveView: View {
             }
             .buttonStyle(STGhostButtonStyle())
 
-            Text(L.t("首次会弹出系统广播确认框，选「ScreenTranslator 广播」并点「开始直播」；之后每次从控制中心长按屏幕录制图标即可选择它。",
-                     "The first time iOS asks for confirmation — pick “ScreenTranslator Broadcast” and tap Start Broadcast. Afterwards pick it from Control Center → long-press Screen Recording.",
+            Text(L.t("首次会弹出系统广播确认框，选「ScreenTranslator 广播」并点「开始直播」；之后每次点「一键开始」会自动拉起它。",
+                     "The first time iOS asks for confirmation — pick “ScreenTranslator Broadcast” and tap Start Broadcast. After that “Start all” brings it up automatically.",
                      uiLang))
                 .font(.system(size: 12))
                 .foregroundColor(Color.stSub)
                 .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 12) {
+                BroadcastPicker()
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L.t("系统广播按钮", "System broadcast button", uiLang))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(Color.stText)
+                    Text(L.t("「一键开始」没弹出广播框时，点左边的圆形按钮手动选择 ScreenTranslator 广播。",
+                             "If “Start all” doesn’t bring up the sheet, tap the round button on the left and pick ScreenTranslator Broadcast.",
+                             uiLang))
+                        .font(.system(size: 11.5))
+                        .foregroundColor(Color.stSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
             HStack(spacing: 8) {
                 Text(L.t("快捷触发：", "Quick trigger:", uiLang))
@@ -204,8 +213,8 @@ struct LiveView: View {
             guideLine("2", L.t("「设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下」选择这个快捷指令",
                                "Settings → Accessibility → Touch → Back Tap → Double Tap → choose that shortcut",
                                uiLang))
-            guideLine("3", L.t("也可以把该快捷指令添加到「控制中心」，或长按控制中心的屏幕录制图标选择 ScreenTranslator 广播",
-                               "Or add the shortcut to Control Center, or long-press the Screen Recording button and pick ScreenTranslator Broadcast",
+            guideLine("3", L.t("也可以把该快捷指令添加到「控制中心」里点开；「一键开始」没弹出广播框时，点上方圆形系统广播按钮手动开始",
+                               "You can also add that shortcut to Control Center. If “Start all” doesn’t show the broadcast sheet, tap the round system broadcast button above",
                                uiLang))
             guideLine("4", L.t("快捷指令打开本 App 后会自动开启画中画并拉起广播选择器；如果没弹出，点上方「一键开始」即可",
                                "The link auto-opens PiP and shows the broadcast picker; if nothing pops up, tap “Start all” above",

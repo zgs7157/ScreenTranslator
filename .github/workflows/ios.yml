@@ -46,18 +46,18 @@ jobs:
           ls -la "$APP/PlugIns" || true
           codesign --force --sign - --timestamp=none "$APP/PlugIns/ScreenTranslatorBroadcast.appex" || true
           codesign --force --sign - --timestamp=none "$APP" || true
-          rm -rf Payload ScreenTranslator-iOS-1.0.0-unsigned.ipa
+          rm -rf Payload ScreenTranslator-iOS-1.0.1-unsigned.ipa
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qry ScreenTranslator-iOS-1.0.0-unsigned.ipa Payload
-          unzip -l ScreenTranslator-iOS-1.0.0-unsigned.ipa | head -n 40
-          ls -la ScreenTranslator-iOS-1.0.0-unsigned.ipa
+          zip -qry ScreenTranslator-iOS-1.0.1-unsigned.ipa Payload
+          unzip -l ScreenTranslator-iOS-1.0.1-unsigned.ipa | head -n 40
+          ls -la ScreenTranslator-iOS-1.0.1-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: ScreenTranslator-iOS-unsigned
-          path: ios/ScreenTranslator-iOS-1.0.0-unsigned.ipa
+          path: ios/ScreenTranslator-iOS-1.0.1-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
 
